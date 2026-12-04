@@ -6,6 +6,8 @@
 
 This repository has my submissions for all three technical assessments, one per folder. Each folder has its own README with setup steps, how to run it, and example requests.
 
+**Demo video:** [Walkthrough of all three assessments] https://drive.google.com/file/d/1-0BvjTSyYnHuCzAklfuFG7yKxrbhOrqi/view?usp=sharing
+
 ## [java-banking-poc](java-banking-poc/)
 
 A small banking system made of two Spring Boot services. The first accepts transactions, checks them and routes Visa cards (starting with 4) to the second. The second validates the card and PIN and updates the balance. PINs are stored as SHA-256 hashes and card numbers are stored encrypted. There's a web UI where a Super Admin sees every transaction and a customer sees their own balance and history and can top up. All 11 tests pass.
