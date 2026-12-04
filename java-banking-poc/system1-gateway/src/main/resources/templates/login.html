@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - Banking POC</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="login-page">
+<div class="panel login-box">
+    <h1>Banking POC</h1>
+    <p class="muted">Sign in to continue</p>
+
+    <div th:if="${param.error}" class="alert declined">Invalid username or password</div>
+    <div th:if="${param.logout}" class="alert approved">You have been logged out</div>
+
+    <form th:action="@{/login}" method="post">
+        <label for="username">Username</label>
+        <input id="username" type="text" name="username" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" required>
+        <button type="submit">Login</button>
+    </form>
+
+    <table class="demo">
+        <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+        <tr><td>Super Admin</td><td>admin</td><td>admin123</td></tr>
+        <tr><td>Customer</td><td>john</td><td>john123</td></tr>
+        <tr><td>Customer</td><td>jane</td><td>jane123</td></tr>
+    </table>
+</div>
+</body>
+</html>

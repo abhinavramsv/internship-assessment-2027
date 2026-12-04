@@ -1,0 +1,4 @@
+# Lines changed in /etc/login.defs (password ageing for new users)
+PASS_MAX_DAYS   90
+PASS_MIN_DAYS   1
+PASS_WARN_AGE   7

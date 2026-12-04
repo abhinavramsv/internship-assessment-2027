@@ -1,0 +1,64 @@
+# Requirement 2 - Web Application Hosting (Fri Dec  4 12:49:40 AM IST 2026)
+
+$ systemctl status nginx --no-pager | head -n 5
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since Fri 2026-12-04 00:43:05 IST; 6min ago
+ Invocation: 2e041fe56bb343a5bddbc83ac61ae70b
+       Docs: man:nginx(8)
+
+$ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+$ cat /etc/nginx/sites-available/infra-demo
+# /etc/nginx/sites-available/infra-demo
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name infra.local server01;
+
+    root /var/www/infra-demo;
+    index index.html;
+
+    access_log /var/log/nginx/infra-demo.access.log;
+    error_log  /var/log/nginx/infra-demo.error.log warn;
+
+    server_tokens off;
+}
+
+$ grep -E 'infra.local' /etc/hosts
+127.0.1.1 server01 infra.local
+
+$ curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://localhost
+HTTP 200
+
+$ curl -s http://localhost | grep -E '<h1>|Hostname|Server IP'
+    <h1>Infrastructure Demo</h1>
+      <tr><td><b>Hostname</b></td><td>server01</td></tr>
+      <tr><td><b>Server IP</b></td><td>192.168.1.6</td></tr>
+
+$ curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://192.168.1.6
+HTTP 200
+
+$ curl -s http://192.168.1.6 | grep -E '<h1>|Hostname|Server IP'
+    <h1>Infrastructure Demo</h1>
+      <tr><td><b>Hostname</b></td><td>server01</td></tr>
+      <tr><td><b>Server IP</b></td><td>192.168.1.6</td></tr>
+
+$ curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://infra.local
+HTTP 200
+
+$ tail -n 5 /var/log/nginx/infra-demo.access.log
+::1 - - [04/Dec/2026:00:49:41 +0530] "GET / HTTP/1.1" 200 935 "-" "curl/8.18.0"
+::1 - - [04/Dec/2026:00:49:41 +0530] "GET / HTTP/1.1" 200 935 "-" "curl/8.18.0"
+192.168.1.6 - - [04/Dec/2026:00:49:41 +0530] "GET / HTTP/1.1" 200 935 "-" "curl/8.18.0"
+192.168.1.6 - - [04/Dec/2026:00:49:41 +0530] "GET / HTTP/1.1" 200 935 "-" "curl/8.18.0"
+127.0.0.1 - - [04/Dec/2026:00:49:41 +0530] "GET / HTTP/1.1" 200 935 "-" "curl/8.18.0"
+
+$ tail -n 5 /var/log/nginx/infra-demo.error.log
+2026/12/03 23:47:51 [error] 36973#36973: *5 open() "/var/www/infra-demo/favicon.ico" failed (2: No such file or directory), client: 192.168.1.3, server: infra.local, request: "GET /favicon.ico HTTP/1.1", host: "192.168.1.6", referrer: "http://192.168.1.6/"
+2026/12/03 23:52:47 [error] 36973#36973: *7 open() "/var/www/infra-demo/favicon.ico" failed (2: No such file or directory), client: 192.168.1.3, server: infra.local, request: "GET /favicon.ico HTTP/1.1", host: "infra.local", referrer: "http://infra.local/"
+2026/12/03 23:53:13 [error] 36974#36974: *9 open() "/var/www/infra-demo/does-not-exist" failed (2: No such file or directory), client: ::1, server: infra.local, request: "GET /does-not-exist HTTP/1.1", host: "localhost"
+

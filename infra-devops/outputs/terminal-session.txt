@@ -1,0 +1,641 @@
+# Terminal session log - server01 (Ubuntu 26.04.1 LTS)
+# Requirements 3, 4, 5 and 7, captured on 03-04 Dec 2026
+# Commands typed in the wrong window were removed; nothing else was changed.
+
+adminuser@server01:~$ curl -s localhost:9100/metrics | grep '^node_cpu_seconds_total{cpu="0"'
+node_cpu_seconds_total{cpu="0",mode="idle"} 8398.13
+node_cpu_seconds_total{cpu="0",mode="iowait"} 300.11
+node_cpu_seconds_total{cpu="0",mode="irq"} 0
+node_cpu_seconds_total{cpu="0",mode="nice"} 34.1
+node_cpu_seconds_total{cpu="0",mode="softirq"} 14.07
+node_cpu_seconds_total{cpu="0",mode="steal"} 0
+node_cpu_seconds_total{cpu="0",mode="system"} 59.37
+node_cpu_seconds_total{cpu="0",mode="user"} 178.28
+adminuser@server01:~$ curl -s localhost:9100/metrics | grep -E '^node_memory_Mem(Total|Available)_bytes'
+node_memory_MemAvailable_bytes 1.625505792e+09
+node_memory_MemTotal_bytes 3.356913664e+09
+adminuser@server01:~$ curl -s localhost:9100/metrics | grep -E '^node_filesystem_(avail|size)_bytes.*mountpoint="/"'
+node_filesystem_avail_bytes{device="/dev/sda2",device_error="",fstype="ext4",mountpoint="/"} 1.7361670144e+10
+node_filesystem_size_bytes{device="/dev/sda2",device_error="",fstype="ext4",mountpoint="/"} 2.582878208e+10
+adminuser@server01:~$ curl -s localhost:9100/metrics | grep -E '^node_network_(receive|transmit)_bytes_total'
+node_network_receive_bytes_total{device="enp0s3"} 3.4534831e+08
+node_network_receive_bytes_total{device="lo"} 749814
+node_network_transmit_bytes_total{device="enp0s3"} 6.512446e+06
+node_network_transmit_bytes_total{device="lo"} 749814
+adminuser@server01:~$ curl -s localhost:9100/metrics | grep -E '^node_(boot_time|time)_seconds'
+node_boot_time_seconds 1.796313392e+09
+node_time_seconds 1.7963224664263318e+09
+adminuser@server01:~$ curl -s localhost:9100/metrics | grep '^node_systemd_unit_state.*state="active"'
+node_systemd_unit_state{name="nginx.service",state="active",type="forking"} 1
+node_systemd_unit_state{name="rsyslog.service",state="active",type="notify"} 1
+node_systemd_unit_state{name="ssh.service",state="active",type="notify"} 1
+adminuser@server01:~$ sudo apt install -y prometheus
+sudo cp ~/infra-devops/configs/prometheus/prometheus.yml /etc/prometheus/prometheus.yml
+sudo cp ~/infra-devops/configs/prometheus/alerts.yml /etc/prometheus/alerts.yml
+promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl restart prometheus
+systemctl status prometheus --no-pager
+The following packages were automatically installed and are no longer required:
+  libflashrom1  libftdi1-2  libjcat1
+Use 'sudo apt autoremove' to remove them.
+
+Installing:
+  prometheus
+
+Installing dependencies:
+  fonts-glyphicons-halflings  libjs-d3                                 libjs-moment           libjs-rickshaw
+  javascript-common           libjs-eonasdan-bootstrap-datetimepicker  libjs-moment-timezone  libjs-sizzle
+  libjs-bootstrap             libjs-jquery                             libjs-mustache         node-jquery
+  libjs-bootstrap4            libjs-jquery-hotkeys                     libjs-popper.js        promtool
+
+Suggested packages:
+  libjs-jquery-ui
+
+Summary:
+  Upgrading: 0, Installing: 17, Removing: 0, Not Upgrading: 4
+  Download size: 39.8 MB
+  Space needed: 213 MB / 17.4 GB available
+
+Get:1 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 fonts-glyphicons-halflings all 1.009~3.4.1+dfsg-6 [119 kB]
+Get:2 http://in.archive.ubuntu.com/ubuntu resolute/main amd64 javascript-common all 12+nmu1build1 [4,864 B]
+Get:3 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-popper.js all 1.16.1+ds-7 [53.5 kB]
+Get:4 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-bootstrap4 all 4.6.2+dfsg-2 [532 kB]
+Get:5 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-bootstrap all 3.4.1+dfsg-6 [129 kB]
+Get:6 http://in.archive.ubuntu.com/ubuntu resolute/main amd64 libjs-jquery all 3.7.1+dfsg+~3.5.33-1build1 [321 kB]
+Get:7 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-moment all 2.30.1+ds-1 [149 kB]
+Get:8 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-eonasdan-bootstrap-datetimepicker all 4.17.47-6build1 [28.1 kB]
+Get:9 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-jquery-hotkeys all 0.2.0-1 [13.3 kB]
+Get:10 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-moment-timezone all 0.6.0+dfsg-1 [207 kB]
+Get:11 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-mustache all 3.0.1-2 [21.1 kB]
+Get:12 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-d3 all 3.5.17-4build1 [136 kB]
+Get:13 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-rickshaw all 1.5.1.dfsg-6 [645 kB]
+Get:14 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 promtool amd64 2.53.5+ds1-3 [18.1 MB]
+Get:15 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 prometheus amd64 2.53.5+ds1-3 [19.1 MB]
+Get:16 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 libjs-sizzle all 2.3.10+ds+~2.3.6-1build1 [32.9 kB]
+Get:17 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 node-jquery all 3.7.1+dfsg+~3.5.33-1build1 [161 kB]
+Fetched 39.8 MB in 13s (3,057 kB/s)
+Selecting previously unselected package fonts-glyphicons-halflings.
+(Reading database… 154699 files and directories currently installed.)
+Preparing to unpack …/00-fonts-glyphicons-halflings_1.009~3.4.1+dfsg-6_all.deb…
+Unpacking fonts-glyphicons-halflings (1.009~3.4.1+dfsg-6)…
+Selecting previously unselected package javascript-common.
+Preparing to unpack …/01-javascript-common_12+nmu1build1_all.deb…
+Unpacking javascript-common (12+nmu1build1)…
+Selecting previously unselected package libjs-popper.js.
+Preparing to unpack …/02-libjs-popper.js_1.16.1+ds-7_all.deb…
+Unpacking libjs-popper.js (1.16.1+ds-7)…
+Selecting previously unselected package libjs-bootstrap4.
+Preparing to unpack …/03-libjs-bootstrap4_4.6.2+dfsg-2_all.deb…
+Unpacking libjs-bootstrap4 (4.6.2+dfsg-2)…
+Selecting previously unselected package libjs-bootstrap.
+Preparing to unpack …/04-libjs-bootstrap_3.4.1+dfsg-6_all.deb…
+Unpacking libjs-bootstrap (3.4.1+dfsg-6)…
+Selecting previously unselected package libjs-jquery.
+Preparing to unpack …/05-libjs-jquery_3.7.1+dfsg+~3.5.33-1build1_all.deb…
+Unpacking libjs-jquery (3.7.1+dfsg+~3.5.33-1build1)…
+Selecting previously unselected package libjs-moment.
+Preparing to unpack …/06-libjs-moment_2.30.1+ds-1_all.deb…
+Unpacking libjs-moment (2.30.1+ds-1)…
+Selecting previously unselected package libjs-eonasdan-bootstrap-datetimepicker.
+Preparing to unpack …/07-libjs-eonasdan-bootstrap-datetimepicker_4.17.47-6build1_all.deb…
+Unpacking libjs-eonasdan-bootstrap-datetimepicker (4.17.47-6build1)…
+Selecting previously unselected package libjs-jquery-hotkeys.
+Preparing to unpack …/08-libjs-jquery-hotkeys_0.2.0-1_all.deb…
+Unpacking libjs-jquery-hotkeys (0.2.0-1)…
+Selecting previously unselected package libjs-moment-timezone.
+Preparing to unpack …/09-libjs-moment-timezone_0.6.0+dfsg-1_all.deb…
+Unpacking libjs-moment-timezone (0.6.0+dfsg-1)…
+Selecting previously unselected package libjs-mustache.
+Preparing to unpack …/10-libjs-mustache_3.0.1-2_all.deb…
+Unpacking libjs-mustache (3.0.1-2)…
+Selecting previously unselected package libjs-d3.
+Preparing to unpack …/11-libjs-d3_3.5.17-4build1_all.deb…
+Unpacking libjs-d3 (3.5.17-4build1)…
+Selecting previously unselected package libjs-rickshaw.
+Preparing to unpack …/12-libjs-rickshaw_1.5.1.dfsg-6_all.deb…
+Unpacking libjs-rickshaw (1.5.1.dfsg-6)…
+Selecting previously unselected package promtool.
+Preparing to unpack …/13-promtool_2.53.5+ds1-3_amd64.deb…
+Unpacking promtool (2.53.5+ds1-3)…
+Selecting previously unselected package prometheus.
+Preparing to unpack …/14-prometheus_2.53.5+ds1-3_amd64.deb…
+Unpacking prometheus (2.53.5+ds1-3)…
+Selecting previously unselected package libjs-sizzle.
+Preparing to unpack …/15-libjs-sizzle_2.3.10+ds+~2.3.6-1build1_all.deb…
+Unpacking libjs-sizzle (2.3.10+ds+~2.3.6-1build1)…
+Selecting previously unselected package node-jquery.
+Preparing to unpack …/16-node-jquery_3.7.1+dfsg+~3.5.33-1build1_all.deb…
+Unpacking node-jquery (3.7.1+dfsg+~3.5.33-1build1)…
+Setting up javascript-common (12+nmu1build1)…
+Setting up libjs-popper.js (1.16.1+ds-7)…
+Setting up fonts-glyphicons-halflings (1.009~3.4.1+dfsg-6)…
+Setting up promtool (2.53.5+ds1-3)…
+Setting up libjs-moment (2.30.1+ds-1)…
+Setting up libjs-sizzle (2.3.10+ds+~2.3.6-1build1)…
+Setting up libjs-d3 (3.5.17-4build1)…
+Setting up libjs-moment-timezone (0.6.0+dfsg-1)…
+Setting up libjs-bootstrap4 (4.6.2+dfsg-2)…
+Setting up libjs-jquery (3.7.1+dfsg+~3.5.33-1build1)…
+Setting up libjs-mustache (3.0.1-2)…
+Setting up libjs-jquery-hotkeys (0.2.0-1)…
+Setting up node-jquery (3.7.1+dfsg+~3.5.33-1build1)…
+Setting up libjs-bootstrap (3.4.1+dfsg-6)…
+Setting up libjs-eonasdan-bootstrap-datetimepicker (4.17.47-6build1)…
+Setting up libjs-rickshaw (1.5.1.dfsg-6)…
+Setting up prometheus (2.53.5+ds1-3)…
+Created symlink '/etc/systemd/system/multi-user.target.wants/prometheus.service' → '/usr/lib/systemd/system/prometheus.service'.
+Processing triggers for fontconfig (2.17.1-3ubuntu1)…
+Processing triggers for man-db (2.13.1-1build1)…
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 5 rules found
+
+● prometheus.service - Monitoring system and time series database
+     Loaded: loaded (/usr/lib/systemd/system/prometheus.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-03 23:58:55 IST; 29ms ago
+ Invocation: 9454999495a54f84851f66941f31fb79
+       Docs: https://prometheus.io/docs/introduction/overview/
+             man:prometheus(1)
+   Main PID: 40808 ((prometheus))
+      Tasks: 1 (limit: 2079)
+     Memory: 2.1M (peak: 2.1M)
+        CPU: 15ms
+     CGroup: /system.slice/prometheus.service
+             └─40808 "(prometheus)"
+adminuser@server01:~$ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+enp0s3           UP             192.168.1.6/24 fd17:625c:f037:2:a00:27ff:febe:7114/64 2401:4900:8900:f2e1:a00:27ff:febe:7114/64 fe80::a00:27ff:febe:7114/64
+adminuser@server01:~$ systemctl status grafana-server prometheus prometheus-node-exporter --no-pager | grep -E '●|Active:'
+sudo ss -tlnp | grep -E ':3000|:9090|:9100'
+Unit grafana-server.service could not be found.
+● prometheus.service - Monitoring system and time series database
+     Active: active (running) since Thu 2026-12-03 23:58:55 IST; 4min 43s ago
+● prometheus-node-exporter.service - Prometheus exporter for machine metrics
+     Active: active (running) since Thu 2026-12-03 23:54:46 IST; 8min ago
+LISTEN 0      4096               *:9090            *:*    users:(("prometheus",pid=40808,fd=6))
+LISTEN 0      4096               *:9100            *:*    users:(("prometheus-node",pid=40063,fd=3))
+adminuser@server01:~$ sudo apt install -y wget gpg
+sudo mkdir -p /etc/apt/keyrings
+wget -q -O - https://apt.grafana.com/gpg.key | gpg --dearmor | sudo tee /etc/apt/keyrings/grafana.gpg > /dev/null
+echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main" | sudo tee /etc/apt/sources.list.d/grafana.list
+sudo apt update
+sudo apt install -y grafana
+sudo cp ~/infra-devops/configs/grafana/datasource-prometheus.yml /etc/grafana/provisioning/datasources/prometheus.yml
+sudo systemctl enable --now grafana-server
+wget is already the newest version (1.25.0-2ubuntu4.4).
+wget set to manually installed.
+gpg is already the newest version (2.4.8-4ubuntu3.1).
+gpg set to manually installed.
+The following packages were automatically installed and are no longer required:
+  libflashrom1  libftdi1-2  libjcat1
+Use 'sudo apt autoremove' to remove them.
+
+Summary:
+  Upgrading: 0, Installing: 0, Removing: 0, Not Upgrading: 4
+deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main
+Get:1 https://apt.grafana.com stable InRelease [7,660 B]
+Get:2 https://apt.grafana.com stable/main amd64 Packages [395 kB]
+Hit:3 http://in.archive.ubuntu.com/ubuntu resolute InRelease
+Get:4 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Hit:5 http://in.archive.ubuntu.com/ubuntu resolute-updates InRelease
+Hit:6 http://in.archive.ubuntu.com/ubuntu resolute-backports InRelease
+Get:7 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages [778 kB]
+Get:8 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 Packages [643 kB]
+Get:9 http://security.ubuntu.com/ubuntu resolute-security/restricted Translation-en [134 kB]
+Get:10 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 Packages [247 kB]
+Get:11 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 Packages [28.6 kB]
+Get:12 http://security.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4,024 B]
+Fetched 2,375 kB in 3s (735 kB/s)
+11 packages can be upgraded. Run 'apt list --upgradable' to see them.
+The following packages were automatically installed and are no longer required:
+  libflashrom1  libftdi1-2  libjcat1
+Use 'sudo apt autoremove' to remove them.
+
+Installing:
+  grafana
+
+Summary:
+  Upgrading: 0, Installing: 1, Removing: 0, Not Upgrading: 11
+  Download size: 402 MB
+  Space needed: 1,434 MB / 17.1 GB available
+
+Get:1 https://apt.grafana.com stable/main amd64 grafana amd64 13.3.2 [402 MB]
+Fetched 402 MB in 2min 11s (3,077 kB/s)
+Selecting previously unselected package grafana.
+(Reading database… 155734 files and directories currently installed.)
+Preparing to unpack …/grafana_13.3.2_amd64.deb…
+Unpacking grafana (13.3.2)…
+Setting up grafana (13.3.2)…
+### NOT starting on installation, please execute the following statements to configure grafana to start automatically using systemd
+ sudo /bin/systemctl daemon-reload
+ sudo /bin/systemctl enable grafana-server
+### You can start grafana-server by executing
+ sudo /bin/systemctl start grafana-server
+Created symlink '/etc/systemd/system/multi-user.target.wants/grafana-server.service' → '/usr/lib/systemd/system/grafana-server.service'.
+adminuser@server01:~$ systemctl status grafana-server --no-pager | grep Active:
+sudo ss -tlnp | grep :3000
+     Active: active (running) since Fri 2026-12-04 00:08:25 IST; 5s ago
+adminuser@server01:~$ systemctl status grafana-server --no-pager | grep Active:
+sudo ss -tlnp | grep :3000
+     Active: active (running) since Fri 2026-12-04 00:08:25 IST; 21s ago
+adminuser@server01:~$ sudo ss -tlnp | grep :3000
+adminuser@server01:~$ systemctl status grafana-server --no-pager | grep Active:
+     Active: active (running) since Fri 2026-12-04 00:08:25 IST; 43s ago
+adminuser@server01:~$ sudo ss -tlnp | grep grafana
+sudo journalctl -u grafana-server -n 15 --no-pager
+Dec 04 00:09:38 server01 grafana[41775]: logger=plugins.registration t=2026-12-04T00:09:38.226080546+05:30 level=info msg="Plugin registered" pluginId=zipkin pluginVersion=12.4.13
+Dec 04 00:09:41 server01 grafana[41775]: logger=plugin.store t=2026-12-04T00:09:38.22613369+05:30 level=info msg="Plugins loaded" count=49 duration=47.16580975s
+Dec 04 00:09:42 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:42.525504456+05:30 level=info msg="Starting DB migrations"
+Dec 04 00:09:42 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:42.526055575+05:30 level=info msg="Executing migration" id="create secret_migration_log table"
+Dec 04 00:09:42 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:42.526584926+05:30 level=info msg="Migration successfully executed" id="create secret_migration_log table" duration=529.973µs
+Dec 04 00:09:43 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:43.297200754+05:30 level=info msg="Executing migration" id="Initialize secrets tables"
+Dec 04 00:09:43 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:43.297272813+05:30 level=info msg="Migration successfully executed" id="Initialize secrets tables" duration=76.272µs
+Dec 04 00:09:43 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:43.602189827+05:30 level=info msg="Executing migration" id="drop table secret_secure_value"
+Dec 04 00:09:43 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:43.6028768+05:30 level=info msg="Migration successfully executed" id="drop table secret_secure_value" duration=687.733µs
+Dec 04 00:09:44 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:44.675917696+05:30 level=info msg="Executing migration" id="create table secret_secure_value"
+Dec 04 00:09:44 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:44.69048952+05:30 level=info msg="Migration successfully executed" id="create table secret_secure_value" duration=14.570831ms
+Dec 04 00:09:45 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:45.136082038+05:30 level=info msg="Executing migration" id="create table secret_secure_value, index: 0"
+Dec 04 00:09:45 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:45.136716691+05:30 level=info msg="Migration successfully executed" id="create table secret_secure_value, index: 0" duration=636.548µs
+Dec 04 00:09:45 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:45.953451092+05:30 level=info msg="Executing migration" id="create table secret_secure_value, index: 1"
+Dec 04 00:09:45 server01 grafana[41775]: logger=secret-migrator t=2026-12-04T00:09:45.954420804+05:30 level=info msg="Migration successfully executed" id="create table secret_secure_value, index: 1" duration=969.394µs
+adminuser@server01:~$ until sudo ss -tlnp | grep -q ':3000'; do sleep 5; done; echo "Grafana is ready"
+Grafana is ready
+adminuser@server01:~$ sudo systemctl stop nginx
+adminuser@server01:~$ ~/infra-devops/scripts/healthcheck.sh; echo "Exit code: $?"
+sudo systemctl start nginx
+~/infra-devops/scripts/healthcheck.sh; echo "Exit code: $?"
+Server Health Report
+----------------------
+Hostname     : server01
+Uptime       : 3 hours, 2 minutes
+CPU Usage    : 1%
+Memory Usage : 59%
+Disk Usage   : 39%
+
+Services
+Nginx        : Not Running
+
+Top 5 Memory Consuming Processes
+PROCESS              %MEM
+gnome-shell          9.6
+grafana              8.7
+ptyxis               8.3
+nautilus             5.2
+prometheus           1.8
+Exit code: 1
+Server Health Report
+----------------------
+Hostname     : server01
+Uptime       : 3 hours, 2 minutes
+CPU Usage    : 0%
+Memory Usage : 59%
+Disk Usage   : 39%
+
+Services
+Nginx        : Running
+
+Top 5 Memory Consuming Processes
+PROCESS              %MEM
+gnome-shell          9.6
+grafana              8.5
+ptyxis               8.3
+nautilus             5.2
+prometheus           1.8
+Exit code: 0
+adminuser@server01:~$ sudo apt install -y traceroute net-tools
+The following packages were automatically installed and are no longer required:
+  libflashrom1  libftdi1-2  libjcat1
+Use 'sudo apt autoremove' to remove them.
+
+Installing:
+  net-tools  traceroute
+
+Summary:
+  Upgrading: 0, Installing: 2, Removing: 0, Not Upgrading: 11
+  Download size: 206 kB
+  Space needed: 847 kB / 15.0 GB available
+
+Get:1 http://in.archive.ubuntu.com/ubuntu resolute/main amd64 net-tools amd64 2.10-2ubuntu1 [151 kB]
+Get:2 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 traceroute amd64 1:2.1.6-1build1 [54.4 kB]
+Fetched 206 kB in 2s (108 kB/s)
+Selecting previously unselected package net-tools.
+(Reading database… 173273 files and directories currently installed.)
+Preparing to unpack …/net-tools_2.10-2ubuntu1_amd64.deb…
+Unpacking net-tools (2.10-2ubuntu1)…
+Selecting previously unselected package traceroute.
+Preparing to unpack …/traceroute_1%3a2.1.6-1build1_amd64.deb…
+Unpacking traceroute (1:2.1.6-1build1)…
+Setting up net-tools (2.10-2ubuntu1)…
+Setting up traceroute (1:2.1.6-1build1)…
+update-alternatives: using /usr/bin/traceroute.db to provide /usr/bin/traceroute (traceroute) in auto mode
+update-alternatives: using /usr/bin/traceroute6.db to provide /usr/bin/traceroute6 (traceroute6) in auto mode
+update-alternatives: using /usr/bin/lft.db to provide /usr/bin/lft (lft) in auto mode
+update-alternatives: using /usr/bin/traceproto.db to provide /usr/bin/traceproto (traceproto) in auto mode
+update-alternatives: using /usr/sbin/tcptraceroute.db to provide /usr/sbin/tcptraceroute (tcptraceroute) in auto mode
+Processing triggers for man-db (2.13.1-1build1)…
+adminuser@server01:~$ lsb_release -a
+No LSB modules are available.
+Distributor ID: Ubuntu
+Description:    Ubuntu 26.04.1 LTS
+Release:        26.04
+Codename:       resolute
+adminuser@server01:~$ sudo sed -i 's/server_name/servr_name/' /etc/nginx/sites-available/infra-demo
+sudo systemctl restart nginx
+Job for nginx.service failed because the control process exited with error code.
+See "systemctl status nginx.service" and "journalctl -xeu nginx.service" for details.
+adminuser@server01:~$ hostname -I
+192.168.1.6 fd17:625c:f037:2:a00:27ff:febe:7114 2401:4900:8900:f2e1:a00:27ff:febe:7114
+adminuser@server01:~$ hostname -I | awk '{print $1}'
+192.168.1.6
+adminuser@server01:~$ sudo ss -tulpn | grep ':80 '
+sudo netstat -tulpn | grep ':80 '
+systemctl status nginx --no-pager
+sudo journalctl -u nginx --since "15 minutes ago" --no-pager
+sudo nginx -t
+× nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: failed (Result: exit-code) since Fri 2026-12-04 00:32:45 IST; 4min 16s ago
+   Duration: 3min 48.158s
+ Invocation: 7993a6cd95a84329850e3f5834d4a27b
+       Docs: man:nginx(8)
+    Process: 42762 ExecStartPre=/usr/sbin/nginx -t -q -g daemon on; master_process on; (code=exited, status=1/FAILURE)
+   Mem peak: 1.8M
+        CPU: 14ms
+Dec 04 00:23:54 server01 systemd[1]: Stopping nginx.service - A high performance web server and a reverse proxy server...
+Dec 04 00:23:54 server01 systemd[1]: nginx.service: Deactivated successfully.
+Dec 04 00:23:54 server01 systemd[1]: Stopped nginx.service - A high performance web server and a reverse proxy server.
+Dec 04 00:28:56 server01 systemd[1]: Starting nginx.service - A high performance web server and a reverse proxy server...
+Dec 04 00:28:56 server01 systemd[1]: Started nginx.service - A high performance web server and a reverse proxy server.
+Dec 04 00:32:44 server01 systemd[1]: Stopping nginx.service - A high performance web server and a reverse proxy server...
+Dec 04 00:32:45 server01 systemd[1]: nginx.service: Deactivated successfully.
+Dec 04 00:32:45 server01 systemd[1]: Stopped nginx.service - A high performance web server and a reverse proxy server.
+Dec 04 00:32:45 server01 systemd[1]: Starting nginx.service - A high performance web server and a reverse proxy server...
+Dec 04 00:32:45 server01 nginx[42762]: 2026/12/04 00:32:45 [emerg] 42762#42762: unknown directive "servr_name" in /etc/nginx/sites-enabled/infra-demo:6
+Dec 04 00:32:45 server01 nginx[42762]: nginx: configuration file /etc/nginx/nginx.conf test failed
+Dec 04 00:32:45 server01 systemd[1]: nginx.service: Control process exited, code=exited, status=1/FAILURE
+Dec 04 00:32:45 server01 systemd[1]: nginx.service: Failed with result 'exit-code'.
+Dec 04 00:32:45 server01 systemd[1]: Failed to start nginx.service - A high performance web server and a reverse proxy server.
+2026/12/04 00:37:02 [emerg] 42815#42815: unknown directive "servr_name" in /etc/nginx/sites-enabled/infra-demo:6
+nginx: configuration file /etc/nginx/nginx.conf test failed
+adminuser@server01:~$ sudo sed -i 's/servr_name/server_name/' /etc/nginx/sites-available/infra-demo
+sudo nginx -t
+sudo systemctl start nginx
+sudo ss -tulpn | grep ':80 '
+curl -I http://localhost
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+tcp   LISTEN 0      511                              0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=42877,fd=7),("nginx",pid=42876,fd=7),("nginx",pid=42875,fd=7),("nginx",pid=42874,fd=7))
+tcp   LISTEN 0      511                                 [::]:80            [::]:*    users:(("nginx",pid=42877,fd=8),("nginx",pid=42876,fd=8),("nginx",pid=42875,fd=8),("nginx",pid=42874,fd=8))
+HTTP/1.1 200 OK
+Server: nginx
+Date: Thu, 03 Dec 2026 19:08:03 GMT
+Content-Type: text/html
+Content-Length: 935
+Last-Modified: Thu, 03 Dec 2026 18:13:44 GMT
+Connection: keep-alive
+ETag: "6b11b158-3a7"
+Accept-Ranges: bytes
+
+adminuser@server01:~$ sudo ufw delete allow 80/tcp
+Rule deleted
+Rule deleted (v6)
+adminuser@server01:~$ curl -I http://localhost
+sudo ss -tulpn | grep ':80 '
+sudo ufw status
+sudo journalctl -k --since "15 minutes ago" | grep 'UFW BLOCK' | grep 'DPT=80'
+HTTP/1.1 200 OK
+Server: nginx
+Date: Thu, 03 Dec 2026 19:09:51 GMT
+Content-Type: text/html
+Content-Length: 935
+Last-Modified: Thu, 03 Dec 2026 18:13:44 GMT
+Connection: keep-alive
+ETag: "6b11b158-3a7"
+Accept-Ranges: bytes
+
+tcp   LISTEN 0      511                              0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=42877,fd=7),("nginx",pid=42876,fd=7),("nginx",pid=42875,fd=7),("nginx",pid=42874,fd=7))
+tcp   LISTEN 0      511                                 [::]:80            [::]:*    users:(("nginx",pid=42877,fd=8),("nginx",pid=42876,fd=8),("nginx",pid=42875,fd=8),("nginx",pid=42874,fd=8))
+Status: active
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW       Anywhere                   # SSH
+443/tcp                    ALLOW       Anywhere                   # HTTPS
+22/tcp (v6)                ALLOW       Anywhere (v6)              # SSH
+443/tcp (v6)               ALLOW       Anywhere (v6)              # HTTPS
+
+Dec 04 00:39:23 server01 kernel: [UFW BLOCK] IN=enp0s3 OUT= MAC=08:00:27:be:71:14:1c:1b:b5:63:62:3a:08:00 SRC=192.168.1.3 DST=192.168.1.6 LEN=52 TOS=0x00 PREC=0x00 TTL=64 ID=41713 DF PROTO=TCP SPT=14974 DPT=80 WINDOW=65535 RES=0x00 SYN URGP=0
+Dec 04 00:39:24 server01 kernel: [UFW BLOCK] IN=enp0s3 OUT= MAC=08:00:27:be:71:14:1c:1b:b5:63:62:3a:08:00 SRC=192.168.1.3 DST=192.168.1.6 LEN=52 TOS=0x00 PREC=0x00 TTL=64 ID=41715 DF PROTO=TCP SPT=14974 DPT=80 WINDOW=65535 RES=0x00 SYN URGP=0
+Dec 04 00:39:26 server01 kernel: [UFW BLOCK] IN=enp0s3 OUT= MAC=08:00:27:be:71:14:1c:1b:b5:63:62:3a:08:00 SRC=192.168.1.3 DST=192.168.1.6 LEN=52 TOS=0x00 PREC=0x00 TTL=64 ID=41718 DF PROTO=TCP SPT=14974 DPT=80 WINDOW=65535 RES=0x00 SYN URGP=0
+Dec 04 00:39:30 server01 kernel: [UFW BLOCK] IN=enp0s3 OUT= MAC=08:00:27:be:71:14:1c:1b:b5:63:62:3a:08:00 SRC=192.168.1.3 DST=192.168.1.6 LEN=52 TOS=0x00 PREC=0x00 TTL=64 ID=41724 DF PROTO=TCP SPT=14974 DPT=80 WINDOW=65535 RES=0x00 SYN URGP=0
+adminuser@server01:~$ sudo ufw allow 80/tcp comment 'HTTP'
+sudo ufw status verbose
+Rule added
+Rule added (v6)
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere                   # SSH
+443/tcp                    ALLOW IN    Anywhere                   # HTTPS
+80/tcp                     ALLOW IN    Anywhere                   # HTTP
+22/tcp (v6)                ALLOW IN    Anywhere (v6)              # SSH
+443/tcp (v6)               ALLOW IN    Anywhere (v6)              # HTTPS
+80/tcp (v6)                ALLOW IN    Anywhere (v6)              # HTTP
+
+adminuser@server01:~$ cd ~/infra-devops/scripts
+./healthcheck.sh
+echo "Exit code: $?"
+Server Health Report
+----------------------
+Hostname     : server01
+Uptime       : 3 hours, 15 minutes
+CPU Usage    : 1%
+Memory Usage : 59%
+Disk Usage   : 39%
+
+Services
+Nginx        : Running
+
+Top 5 Memory Consuming Processes
+PROCESS              %MEM
+gnome-shell          9.5
+ptyxis               8.3
+grafana              7.4
+nautilus             5.1
+prometheus           1.9
+Exit code: 0
+adminuser@server01:~/infra-devops/scripts$ sudo systemctl stop nginx
+./healthcheck.sh; echo "Exit code: $?"
+sudo systemctl start nginx
+Server Health Report
+----------------------
+Hostname     : server01
+Uptime       : 3 hours, 16 minutes
+CPU Usage    : 2%
+Memory Usage : 59%
+Disk Usage   : 39%
+
+Services
+Nginx        : Not Running
+
+Top 5 Memory Consuming Processes
+PROCESS              %MEM
+gnome-shell          9.5
+ptyxis               8.3
+grafana              7.4
+nautilus             5.1
+prometheus           1.9
+Exit code: 1
+adminuser@server01:~/infra-devops/scripts$ systemctl is-active nginx
+active
+adminuser@server01:~/infra-devops/scripts$ sudo apt install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker adminuser
+exit
+The following packages were automatically installed and are no longer required:
+  libflashrom1  libftdi1-2  libjcat1
+Use 'sudo apt autoremove' to remove them.
+
+Installing:
+  docker.io
+
+Installing dependencies:
+  bridge-utils  containerd  git  git-man  liberror-perl  pigz  runc  ubuntu-fan
+
+Suggested packages:
+  ifupdown     cgroupfs-mount  docker-buildx      rinse        | zfsutils  git-gui  git-cvs
+  aufs-tools   | cgroup-lite   docker-compose-v2  rootlesskit  git-doc     gitk     git-svn
+  btrfs-progs  debootstrap     docker-doc         zfs-fuse     git-email   gitweb
+
+Summary:
+  Upgrading: 0, Installing: 9, Removing: 0, Not Upgrading: 11
+  Download size: 79.0 MB
+  Space needed: 309 MB / 15.0 GB available
+
+Get:1 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 pigz amd64 2.8-1build1 [66.8 kB]
+Get:2 http://in.archive.ubuntu.com/ubuntu resolute/main amd64 bridge-utils amd64 1.7.1-4ubuntu3 [34.5 kB]
+Get:3 http://in.archive.ubuntu.com/ubuntu resolute/main amd64 runc amd64 1.4.0-0ubuntu1 [9,828 kB]
+Get:4 http://in.archive.ubuntu.com/ubuntu resolute-updates/main amd64 containerd amd64 2.2.2-0ubuntu1.2 [28.1 MB]
+Get:5 http://in.archive.ubuntu.com/ubuntu resolute-updates/universe amd64 docker.io amd64 29.1.3-0ubuntu4.1 [35.5 MB]
+Get:6 http://in.archive.ubuntu.com/ubuntu resolute/main amd64 liberror-perl all 0.17030-1 [23.5 kB]
+Get:7 http://in.archive.ubuntu.com/ubuntu resolute-updates/main amd64 git-man all 1:2.53.0-1ubuntu1.2 [1,198 kB]
+Get:8 http://in.archive.ubuntu.com/ubuntu resolute-updates/main amd64 git amd64 1:2.53.0-1ubuntu1.2 [4,235 kB]
+Get:9 http://in.archive.ubuntu.com/ubuntu resolute/universe amd64 ubuntu-fan all 0.12.17 [34.3 kB]
+Fetched 79.0 MB in 26s (3,016 kB/s)
+Preconfiguring packages ...
+Selecting previously unselected package pigz.
+(Reading database… 173321 files and directories currently installed.)
+Preparing to unpack …/0-pigz_2.8-1build1_amd64.deb…
+Unpacking pigz (2.8-1build1)…
+Selecting previously unselected package bridge-utils.
+Preparing to unpack …/1-bridge-utils_1.7.1-4ubuntu3_amd64.deb…
+Unpacking bridge-utils (1.7.1-4ubuntu3)…
+Selecting previously unselected package runc.
+Preparing to unpack …/2-runc_1.4.0-0ubuntu1_amd64.deb…
+Unpacking runc (1.4.0-0ubuntu1)…
+Selecting previously unselected package containerd.
+Preparing to unpack …/3-containerd_2.2.2-0ubuntu1.2_amd64.deb…
+Unpacking containerd (2.2.2-0ubuntu1.2)…
+Selecting previously unselected package docker.io.
+Preparing to unpack …/4-docker.io_29.1.3-0ubuntu4.1_amd64.deb…
+Unpacking docker.io (29.1.3-0ubuntu4.1)…
+Selecting previously unselected package liberror-perl.
+Preparing to unpack …/5-liberror-perl_0.17030-1_all.deb…
+Unpacking liberror-perl (0.17030-1)…
+Selecting previously unselected package git-man.
+Preparing to unpack …/6-git-man_1%3a2.53.0-1ubuntu1.2_all.deb…
+Unpacking git-man (1:2.53.0-1ubuntu1.2)…
+Selecting previously unselected package git.
+Preparing to unpack …/7-git_1%3a2.53.0-1ubuntu1.2_amd64.deb…
+Unpacking git (1:2.53.0-1ubuntu1.2)…
+Selecting previously unselected package ubuntu-fan.
+Preparing to unpack …/8-ubuntu-fan_0.12.17_all.deb…
+Unpacking ubuntu-fan (0.12.17)…
+Setting up runc (1.4.0-0ubuntu1)…
+Setting up liberror-perl (0.17030-1)…
+Setting up bridge-utils (1.7.1-4ubuntu3)…
+Setting up pigz (2.8-1build1)…
+Setting up git-man (1:2.53.0-1ubuntu1.2)…
+Setting up containerd (2.2.2-0ubuntu1.2)…
+Created symlink '/etc/systemd/system/multi-user.target.wants/containerd.service' → '/usr/lib/systemd/system/containerd.service'.
+Setting up ubuntu-fan (0.12.17)…
+Created symlink '/etc/systemd/system/multi-user.target.wants/ubuntu-fan.service' → '/usr/lib/systemd/system/ubuntu-fan.service'.
+Setting up docker.io (29.1.3-0ubuntu4.1)…
+Created symlink '/etc/systemd/system/multi-user.target.wants/docker.service' → '/usr/lib/systemd/system/docker.service'.
+Created symlink '/etc/systemd/system/sockets.target.wants/docker.socket' → '/usr/lib/systemd/system/docker.socket'.
+Setting up git (1:2.53.0-1ubuntu1.2)…
+Processing triggers for man-db (2.13.1-1build1)…
+logout
+Connection to 192.168.1.6 closed.
+Welcome to Ubuntu 26.04.1 LTS (GNU/Linux 7.0.0-44-generic x86_64)
+
+ * Documentation:  https://docs.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+Expanded Security Maintenance for Applications is not enabled.
+
+7 updates can be applied immediately.
+7 of these updates are standard security updates.
+To see these additional updates run: apt list --upgradable
+
+3 additional security updates can be applied with ESM Apps.
+Learn more about enabling ESM Apps service at https://ubuntu.com/esm
+
+Last login: Fri Dec  4 00:46:03 2026 from 192.168.1.3
+adminuser@server01:~$ curl -s http://localhost:8080 > /dev/null
+docker logs --tail 5 nginx
+2026/12/03 19:17:02 [notice] 1#1: start worker process 29
+2026/12/03 19:17:02 [notice] 1#1: start worker process 30
+2026/12/03 19:17:02 [notice] 1#1: start worker process 31
+172.17.0.1 - - [03/Dec/2026:19:17:03 +0000] "HEAD / HTTP/1.1" 200 0 "-" "curl/8.18.0" "-"
+172.17.0.1 - - [03/Dec/2026:19:17:35 +0000] "GET / HTTP/1.1" 200 896 "-" "curl/8.18.0" "-"
+adminuser@server01:~$ docker update --restart unless-stopped nginx
+docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' nginx
+sudo systemctl restart docker
+docker ps
+nginx
+unless-stopped
+[sudo: authenticate] Password:
+sudo: Authentication failed, try again.
+[sudo: authenticate] Password:
+CONTAINER ID   IMAGE     COMMAND                  CREATED              STATUS        PORTS                                     NAMES
+4051579accda   nginx     "/docker-entrypoint.…"   About a minute ago   Up 1 second   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp   nginx
+adminuser@server01:~$ curl -s http://localhost:8080 > /dev/null
+docker logs --tail 5 nginx
+2026/12/03 19:18:32 [notice] 1#1: start worker processes
+2026/12/03 19:18:32 [notice] 1#1: start worker process 22
+2026/12/03 19:18:32 [notice] 1#1: start worker process 23
+2026/12/03 19:18:32 [notice] 1#1: start worker process 24
+172.17.0.1 - - [03/Dec/2026:19:19:11 +0000] "GET / HTTP/1.1" 200 896 "-" "curl/8.18.0" "-"
+adminuser@server01:~$ sudo bash ~/infra-devops/scripts/collect-outputs.sh
+grep -A6 'sudo -l -U adminuser' ~/infra-devops/outputs/req1-hardening.txt
+Saving outputs to /home/adminuser/infra-devops/scripts/../outputs
+Done:
+req1-hardening.txt
+req2-nginx.txt
+req3-monitoring.txt
+req5-healthcheck.txt
+req7-docker.txt
+$ sudo -l -U adminuser
+User adminuser may run the following commands on server01:
+    (ALL : ALL) ALL
+
+$ chage -l adminuser
+Last password change                                    : Dec 03, 2026
+Password expires                                        : Mar 03, 2027
+adminuser@server01:~$ grep -inE 'not found|no such|error|failed|refused' ~/infra-devops/outputs/*.txt
+/home/adminuser/infra-devops/outputs/req2-nginx.txt:26:    error_log  /var/log/nginx/infra-demo.error.log warn;
+/home/adminuser/infra-devops/outputs/req2-nginx.txt:60:$ tail -n 5 /var/log/nginx/infra-demo.error.log
+/home/adminuser/infra-devops/outputs/req2-nginx.txt:61:2026/12/03 23:47:51 [error] 36973#36973: *5 open() "/var/www/infra-demo/favicon.ico" failed (2: No such file or directory), client: 192.168.1.3, server: infra.local, request: "GET /favicon.ico HTTP/1.1", host: "192.168.1.6", referrer: "http://192.168.1.6/"
+/home/adminuser/infra-devops/outputs/req2-nginx.txt:62:2026/12/03 23:52:47 [error] 36973#36973: *7 open() "/var/www/infra-demo/favicon.ico" failed (2: No such file or directory), client: 192.168.1.3, server: infra.local, request: "GET /favicon.ico HTTP/1.1", host: "infra.local", referrer: "http://infra.local/"
+/home/adminuser/infra-devops/outputs/req2-nginx.txt:63:2026/12/03 23:53:13 [error] 36974#36974: *9 open() "/var/www/infra-demo/does-not-exist" failed (2: No such file or directory), client: ::1, server: infra.local, request: "GET /does-not-exist HTTP/1.1", host: "localhost"
+/home/adminuser/infra-devops/outputs/req3-monitoring.txt:36:node_filesystem_avail_bytes{device="/dev/sda2",device_error="",fstype="ext4",mountpoint="/"} 1.443887104e+10
+/home/adminuser/infra-devops/outputs/req3-monitoring.txt:37:node_filesystem_size_bytes{device="/dev/sda2",device_error="",fstype="ext4",mountpoint="/"} 2.582878208e+10

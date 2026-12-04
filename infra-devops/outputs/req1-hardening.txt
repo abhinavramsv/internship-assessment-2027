@@ -1,0 +1,104 @@
+# Requirement 1 - Linux Server Setup & Hardening (Fri Dec  4 12:49:38 AM IST 2026)
+
+$ hostnamectl
+ Static hostname: server01
+       Icon name: computer-vm
+         Chassis: vm 🖴
+      Machine ID: 56d84580bd27409ea9a733fc7fb6a8fb
+         Boot ID: ea6b28afd18e485c878b1239f33076bb
+    Product UUID: 00559004-8f7e-5848-882e-5a5d05cbdea8
+  Virtualization: oracle
+Operating System: Ubuntu 26.04.1 LTS
+          Kernel: Linux 7.0.0-44-generic
+    Architecture: x86-64
+ Hardware Vendor: innotek GmbH
+  Hardware Model: VirtualBox
+ Hardware Serial: VirtualBox-04905500-7e8f-4858-882e-5a5d05cbdea8
+Hardware Version: 1.2
+Firmware Version: VirtualBox
+   Firmware Date: Fri 2006-12-01
+    Firmware Age: 20y 2d
+
+$ id adminuser
+uid=1001(adminuser) gid=1001(adminuser) groups=1001(adminuser),27(sudo),100(users),117(docker)
+
+$ id appuser
+uid=1002(appuser) gid=1002(appuser) groups=1002(appuser)
+
+$ sudo -l -U adminuser
+User adminuser may run the following commands on server01:
+    (ALL : ALL) ALL
+
+$ chage -l adminuser
+Last password change					: Dec 03, 2026
+Password expires					: Mar 03, 2027
+Password inactive					: never
+Account expires						: never
+Minimum number of days between password change		: 1
+Maximum number of days between password change		: 90
+Number of days of warning before password expires	: 7
+
+$ chage -l appuser
+Last password change					: Dec 03, 2026
+Password expires					: Mar 03, 2027
+Password inactive					: never
+Account expires						: never
+Minimum number of days between password change		: 1
+Maximum number of days between password change		: 90
+Number of days of warning before password expires	: 7
+
+$ grep -Ev '^#|^$' /etc/security/pwquality.conf
+minlen = 12
+dcredit = -1
+ucredit = -1
+lcredit = -1
+ocredit = -1
+maxrepeat = 3
+retry = 3
+
+$ grep pam_pwquality /etc/pam.d/common-password
+password	requisite			pam_pwquality.so retry=3
+
+$ grep -E '^PASS_(MAX|MIN|WARN)' /etc/login.defs
+PASS_MAX_DAYS   90
+PASS_MIN_DAYS   1
+PASS_WARN_AGE   7
+
+$ cat /etc/ssh/sshd_config.d/01-hardening.conf
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+
+$ sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|pubkeyauthentication|kbdinteractiveauthentication|maxauthtries) '
+maxauthtries 3
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication no
+
+$ ls -la /home/adminuser/.ssh
+total 20
+drwx------ 2 adminuser adminuser 4096 Dec  3 23:19 .
+drwxr-x--- 7 adminuser adminuser 4096 Dec  3 23:41 ..
+-rw------- 1 adminuser adminuser  199 Dec  3 23:27 authorized_keys
+-rw------- 1 adminuser adminuser  978 Dec  3 23:19 known_hosts
+-rw-r--r-- 1 adminuser adminuser  142 Dec  3 23:18 known_hosts.old
+
+$ ufw status verbose
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere                   # SSH
+443/tcp                    ALLOW IN    Anywhere                   # HTTPS
+80/tcp                     ALLOW IN    Anywhere                   # HTTP
+22/tcp (v6)                ALLOW IN    Anywhere (v6)              # SSH
+443/tcp (v6)               ALLOW IN    Anywhere (v6)              # HTTPS
+80/tcp (v6)                ALLOW IN    Anywhere (v6)              # HTTP
+
+

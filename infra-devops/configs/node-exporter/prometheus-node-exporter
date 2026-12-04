@@ -1,0 +1,3 @@
+# /etc/default/prometheus-node-exporter
+# Turns on the systemd collector and limits it to the three services we monitor.
+ARGS="--collector.systemd --collector.systemd.unit-include=(nginx|ssh|rsyslog).service"

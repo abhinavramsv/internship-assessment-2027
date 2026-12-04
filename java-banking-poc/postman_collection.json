@@ -1,0 +1,370 @@
+{
+  "info": {
+    "name": "Banking POC",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Start System 2 (8082) and System 1 (8081) first. Run System 1 requests in order on fresh servers."
+  },
+  "item": [
+    {
+      "name": "System 1 - /transaction",
+      "item": [
+        {
+          "name": "1. Withdraw - success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"amount\": 200,\n  \"type\": \"withdraw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system1}}/transaction",
+              "host": [
+                "{{system1}}"
+              ],
+              "path": [
+                "transaction"
+              ]
+            },
+            "description": "APPROVED, balance 800"
+          }
+        },
+        {
+          "name": "2. Top up - success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"amount\": 100,\n  \"type\": \"topup\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system1}}/transaction",
+              "host": [
+                "{{system1}}"
+              ],
+              "path": [
+                "transaction"
+              ]
+            },
+            "description": "APPROVED, balance 900"
+          }
+        },
+        {
+          "name": "3. Invalid card",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4000000000000000\",\n  \"pin\": \"1234\",\n  \"amount\": 100,\n  \"type\": \"withdraw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system1}}/transaction",
+              "host": [
+                "{{system1}}"
+              ],
+              "path": [
+                "transaction"
+              ]
+            },
+            "description": "DECLINED, Invalid card"
+          }
+        },
+        {
+          "name": "4. Invalid PIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4123456789012345\",\n  \"pin\": \"0000\",\n  \"amount\": 100,\n  \"type\": \"withdraw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system1}}/transaction",
+              "host": [
+                "{{system1}}"
+              ],
+              "path": [
+                "transaction"
+              ]
+            },
+            "description": "DECLINED, Invalid PIN"
+          }
+        },
+        {
+          "name": "5. Insufficient balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"amount\": 99999,\n  \"type\": \"withdraw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system1}}/transaction",
+              "host": [
+                "{{system1}}"
+              ],
+              "path": [
+                "transaction"
+              ]
+            },
+            "description": "DECLINED, Insufficient balance"
+          }
+        },
+        {
+          "name": "6. Unsupported card range",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"5123456789012345\",\n  \"pin\": \"1234\",\n  \"amount\": 100,\n  \"type\": \"withdraw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system1}}/transaction",
+              "host": [
+                "{{system1}}"
+              ],
+              "path": [
+                "transaction"
+              ]
+            },
+            "description": "DECLINED, Card range not supported"
+          }
+        },
+        {
+          "name": "7. Missing PIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4123456789012345\",\n  \"amount\": 100,\n  \"type\": \"withdraw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system1}}/transaction",
+              "host": [
+                "{{system1}}"
+              ],
+              "path": [
+                "transaction"
+              ]
+            },
+            "description": "DECLINED, pin is required"
+          }
+        },
+        {
+          "name": "8. Zero amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"amount\": 0,\n  \"type\": \"withdraw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system1}}/transaction",
+              "host": [
+                "{{system1}}"
+              ],
+              "path": [
+                "transaction"
+              ]
+            },
+            "description": "DECLINED, Amount must be greater than 0"
+          }
+        },
+        {
+          "name": "9. Invalid type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"amount\": 100,\n  \"type\": \"transfer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system1}}/transaction",
+              "host": [
+                "{{system1}}"
+              ],
+              "path": [
+                "transaction"
+              ]
+            },
+            "description": "DECLINED, Type must be withdraw or topup"
+          }
+        }
+      ]
+    },
+    {
+      "name": "System 2 - /process and /balance",
+      "item": [
+        {
+          "name": "Process directly",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"amount\": 50,\n  \"type\": \"withdraw\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system2}}/process",
+              "host": [
+                "{{system2}}"
+              ],
+              "path": [
+                "process"
+              ]
+            },
+            "description": "Calls System 2 directly, bypassing routing"
+          }
+        },
+        {
+          "name": "Balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4123456789012345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{system2}}/balance",
+              "host": [
+                "{{system2}}"
+              ],
+              "path": [
+                "balance"
+              ]
+            },
+            "description": "Card holder, masked card and balance"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "system1",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "system2",
+      "value": "http://localhost:8082"
+    }
+  ]
+}

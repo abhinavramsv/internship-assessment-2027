@@ -1,0 +1,34 @@
+# Requirement 7 - Docker Deployment (Fri Dec  4 12:49:46 AM IST 2026)
+
+$ docker --version
+Docker version 29.1.3, build 29.1.3-0ubuntu4.1
+
+$ docker images nginx
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA
+nginx:latest   6a3df739b631        243MB         66.8MB   U    
+
+$ docker ps --filter name=nginx
+CONTAINER ID   IMAGE     COMMAND                  CREATED         STATUS              PORTS                                     NAMES
+4051579accda   nginx     "/docker-entrypoint.…"   2 minutes ago   Up About a minute   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp   nginx
+
+$ docker port nginx
+80/tcp -> 0.0.0.0:8080
+80/tcp -> [::]:8080
+
+$ curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:8080
+HTTP 200
+
+$ curl -s http://localhost:8080 | grep -i '<title>'
+<title>Welcome to nginx!</title>
+
+$ docker logs --tail 5 nginx
+2026/12/03 19:18:32 [notice] 1#1: start worker process 23
+2026/12/03 19:18:32 [notice] 1#1: start worker process 24
+172.17.0.1 - - [03/Dec/2026:19:19:11 +0000] "GET / HTTP/1.1" 200 896 "-" "curl/8.18.0" "-"
+172.17.0.1 - - [03/Dec/2026:19:19:47 +0000] "GET / HTTP/1.1" 200 896 "-" "curl/8.18.0" "-"
+172.17.0.1 - - [03/Dec/2026:19:19:47 +0000] "GET / HTTP/1.1" 200 896 "-" "curl/8.18.0" "-"
+
+$ docker inspect --format 'Restart policy: {{.HostConfig.RestartPolicy.Name}}' nginx
+Restart policy: unless-stopped
+

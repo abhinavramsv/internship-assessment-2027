@@ -1,0 +1,101 @@
+# Requirement 3 - Monitoring & Alerting (Fri Dec  4 12:49:41 AM IST 2026)
+
+$ systemctl status prometheus-node-exporter --no-pager | head -n 5
+● prometheus-node-exporter.service - Prometheus exporter for machine metrics
+     Loaded: loaded (/usr/lib/systemd/system/prometheus-node-exporter.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-03 23:54:46 IST; 54min ago
+ Invocation: aae95eca89bf40fab29d03ce03a10bd4
+       Docs: https://github.com/prometheus/node_exporter
+
+$ cat /etc/default/prometheus-node-exporter
+# /etc/default/prometheus-node-exporter
+# Turns on the systemd collector and limits it to the three services we monitor.
+ARGS="--collector.systemd --collector.systemd.unit-include=(nginx|ssh|rsyslog).service"
+
+$ ss -tlnp | grep -E ':9100|:9090|:3000'
+LISTEN 0      4096               *:9090             *:*    users:(("prometheus",pid=40808,fd=6))                                                                      
+LISTEN 0      4096               *:9100             *:*    users:(("prometheus-node",pid=40063,fd=3))                                                                 
+LISTEN 0      4096               *:3000             *:*    users:(("grafana",pid=41775,fd=79))                                                                        
+
+## Raw metrics exported by Node Exporter
+$ curl -s localhost:9100/metrics | grep -E '^node_cpu_seconds_total\{cpu="0"'
+node_cpu_seconds_total{cpu="0",mode="idle"} 11257.57
+node_cpu_seconds_total{cpu="0",mode="iowait"} 508.17
+node_cpu_seconds_total{cpu="0",mode="irq"} 0
+node_cpu_seconds_total{cpu="0",mode="nice"} 43.93
+node_cpu_seconds_total{cpu="0",mode="softirq"} 24.73
+node_cpu_seconds_total{cpu="0",mode="steal"} 0
+node_cpu_seconds_total{cpu="0",mode="system"} 80.45
+node_cpu_seconds_total{cpu="0",mode="user"} 218.55
+
+$ curl -s localhost:9100/metrics | grep -E '^node_memory_Mem(Total|Available)_bytes'
+node_memory_MemAvailable_bytes 1.30801664e+09
+node_memory_MemTotal_bytes 3.356913664e+09
+
+$ curl -s localhost:9100/metrics | grep -E '^node_filesystem_(avail|size)_bytes.*mountpoint="/"'
+node_filesystem_avail_bytes{device="/dev/sda2",device_error="",fstype="ext4",mountpoint="/"} 1.443887104e+10
+node_filesystem_size_bytes{device="/dev/sda2",device_error="",fstype="ext4",mountpoint="/"} 2.582878208e+10
+
+$ curl -s localhost:9100/metrics | grep -E '^node_network_(receive|transmit)_bytes_total' | grep -v 'device="lo"'
+node_network_receive_bytes_total{device="docker0"} 3597
+node_network_receive_bytes_total{device="enp0s3"} 1.13058899e+09
+node_network_receive_bytes_total{device="veth0abbd7c"} 1683
+node_network_transmit_bytes_total{device="docker0"} 31312
+node_network_transmit_bytes_total{device="enp0s3"} 2.607196e+07
+node_network_transmit_bytes_total{device="veth0abbd7c"} 25537
+
+$ curl -s localhost:9100/metrics | grep -E '^node_(boot_time|time)_seconds'
+node_boot_time_seconds 1.796313392e+09
+node_time_seconds 1.7963255823283668e+09
+
+$ curl -s localhost:9100/metrics | grep -E '^node_systemd_unit_state.*state="active"'
+node_systemd_unit_state{name="nginx.service",state="active",type="forking"} 1
+node_systemd_unit_state{name="rsyslog.service",state="active",type="notify"} 1
+node_systemd_unit_state{name="ssh.service",state="active",type="notify"} 1
+
+## Prometheus (bonus)
+$ systemctl status prometheus --no-pager | head -n 5
+● prometheus.service - Monitoring system and time series database
+     Loaded: loaded (/usr/lib/systemd/system/prometheus.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-03 23:58:55 IST; 50min ago
+ Invocation: 9454999495a54f84851f66941f31fb79
+       Docs: https://prometheus.io/docs/introduction/overview/
+
+$ promtool check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 5 rules found
+
+
+## Live values from Prometheus
+CPU usage %:
+value = 13.42
+Memory usage %:
+value = 60.87
+Disk usage % (/):
+/dev/sda2 = 44.1
+Disk free GB (/):
+/dev/sda2 = 14.44
+Network in bytes/s:
+enp0s3 = 256932.52
+docker0 = 12.53
+veth2058b3f = 8.31
+veth0abbd7c = 7.09
+Uptime hours:
+value = 3.38
+Services (1 = running):
+nginx.service = 1.0
+rsyslog.service = 1.0
+ssh.service = 1.0
+
+## Grafana (bonus)
+$ systemctl status grafana-server --no-pager | head -n 5
+● grafana-server.service - Grafana instance
+     Loaded: loaded (/usr/lib/systemd/system/grafana-server.service; enabled; preset: enabled)
+     Active: active (running) since Fri 2026-12-04 00:08:25 IST; 41min ago
+ Invocation: f0a70e9fb164400abac1aa34d13eeb7f
+       Docs: http://docs.grafana.org
+

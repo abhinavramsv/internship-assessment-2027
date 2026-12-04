@@ -1,0 +1,23 @@
+# Build output
+target/
+*.class
+*.jar
+
+# Go binaries
+/golang-transaction-engine/engine
+/golang-transaction-engine/transaction-engine
+*.exe
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Never commit keys or secrets
+*.pem
+id_rsa*
+id_ed25519*
+.env

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Super Admin - Banking POC</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <div>
+        <strong>Banking POC</strong>
+        <span class="role">Super Admin</span>
+    </div>
+    <div class="user">
+        <span th:text="${username}">admin</span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="link">Logout</button>
+        </form>
+    </div>
+</header>
+
+<main>
+    <h1>All Transactions</h1>
+
+    <div class="stats">
+        <div class="panel stat">
+            <span class="muted">Total</span>
+            <strong th:text="${totalCount}">0</strong>
+        </div>
+        <div class="panel stat">
+            <span class="muted">Approved</span>
+            <strong class="approved-text" th:text="${approvedCount}">0</strong>
+        </div>
+        <div class="panel stat">
+            <span class="muted">Declined</span>
+            <strong class="declined-text" th:text="${declinedCount}">0</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <p th:if="${#lists.isEmpty(transactions)}" class="muted">No transactions yet.</p>
+        <table th:unless="${#lists.isEmpty(transactions)}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Time</th>
+                <th>Card</th>
+                <th>Type</th>
+                <th class="num">Amount</th>
+                <th>Status</th>
+                <th>Message</th>
+                <th class="num">Balance After</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${transactions}">
+                <td th:text="${t.id}">1</td>
+                <td th:text="${#temporals.format(t.createdAt, 'dd-MM-yyyy HH:mm:ss')}">time</td>
+                <td class="mono" th:text="${t.maskedCardNumber}">card</td>
+                <td th:text="${t.type}">type</td>
+                <td class="num" th:text="${t.amount}">0</td>
+                <td><span class="badge" th:classappend="${t.status == 'APPROVED'} ? 'approved' : 'declined'"
+                          th:text="${t.status}">status</span></td>
+                <td th:text="${t.message}">message</td>
+                <td class="num" th:text="${t.balanceAfter}">-</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Account - Banking POC</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <div>
+        <strong>Banking POC</strong>
+        <span class="role">Customer</span>
+    </div>
+    <div class="user">
+        <span th:text="${username}">john</span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="link">Logout</button>
+        </form>
+    </div>
+</header>
+
+<main>
+    <h1 th:if="${cardHolder != null}" th:text="|Welcome, ${cardHolder}|">Welcome</h1>
+    <h1 th:if="${cardHolder == null}">My Account</h1>
+
+    <div th:if="${resultStatus != null}" class="alert"
+         th:classappend="${resultStatus == 'APPROVED'} ? 'approved' : 'declined'">
+        <strong th:text="${resultStatus}">STATUS</strong>
+        <span th:text="${resultMessage}">message</span>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <span class="muted">Card</span>
+            <p class="mono" th:text="${maskedCard}">card</p>
+            <span class="muted">Available balance</span>
+            <p class="balance" th:if="${balance != null}" th:text="${balance}">0.00</p>
+            <p class="declined-text" th:if="${balance == null}">Card system unavailable</p>
+        </div>
+
+        <div class="panel">
+            <h2>Top Up</h2>
+            <form th:action="@{/customer/topup}" method="post">
+                <label for="amount">Amount</label>
+                <input id="amount" type="number" name="amount" min="0.01" step="0.01" required>
+                <label for="pin">PIN</label>
+                <input id="pin" type="password" name="pin" inputmode="numeric" maxlength="4" required>
+                <button type="submit">Top Up</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>My Transactions</h2>
+        <p th:if="${#lists.isEmpty(transactions)}" class="muted">No transactions yet.</p>
+        <table th:unless="${#lists.isEmpty(transactions)}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Time</th>
+                <th>Type</th>
+                <th class="num">Amount</th>
+                <th>Status</th>
+                <th>Message</th>
+                <th class="num">Balance After</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${transactions}">
+                <td th:text="${t.id}">1</td>
+                <td th:text="${#temporals.format(t.createdAt, 'dd-MM-yyyy HH:mm:ss')}">time</td>
+                <td th:text="${t.type}">type</td>
+                <td class="num" th:text="${t.amount}">0</td>
+                <td><span class="badge" th:classappend="${t.status == 'APPROVED'} ? 'approved' : 'declined'"
+                          th:text="${t.status}">status</span></td>
+                <td th:text="${t.message}">message</td>
+                <td class="num" th:text="${t.balanceAfter}">-</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

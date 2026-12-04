@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  go:
+    name: Go transaction engine
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: golang-transaction-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: golang-transaction-engine/go.mod
+      - name: Vet
+        run: go vet ./...
+      - name: Test (with race detector)
+        run: go test -v -race ./...
+
+  java:
+    name: Java ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [system2-card-service, system1-gateway]
+    defaults:
+      run:
+        working-directory: java-banking-poc/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Test
+        run: mvn -B test
+
+  infra:
+    name: Infra scripts and configs
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra-devops
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: |
+          bash -n scripts/healthcheck.sh
+          bash -n scripts/collect-outputs.sh
+          bash -n configs/nginx/create-index.sh
+      - name: Prometheus config and alert rules
+        run: |
+          docker run --rm -v "$PWD/configs/prometheus:/etc/prometheus" \
+            --entrypoint promtool prom/prometheus:v2.53.5 \
+            check config /etc/prometheus/prometheus.yml
+      - name: Run healthcheck.sh
+        run: bash scripts/healthcheck.sh || true

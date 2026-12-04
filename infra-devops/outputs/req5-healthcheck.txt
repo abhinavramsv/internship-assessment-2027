@@ -1,0 +1,22 @@
+# Requirement 5 - healthcheck.sh (Fri Dec  4 12:49:45 AM IST 2026)
+
+$ bash /home/adminuser/infra-devops/scripts/healthcheck.sh
+Server Health Report
+----------------------
+Hostname     : server01
+Uptime       : 3 hours, 23 minutes
+CPU Usage    : 1%
+Memory Usage : 60%
+Disk Usage   : 42%
+
+Services
+Nginx        : Running
+
+Top 5 Memory Consuming Processes
+PROCESS              %MEM
+gnome-shell          9.4
+ptyxis               8.2
+grafana              6.2
+nautilus             4.9
+dockerd              2.3
+
